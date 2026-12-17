@@ -6,8 +6,8 @@ import type { CastMember, Title } from './types';
  * configured with a key, callers fall back to the Phase 1 placeholder catalog.
  */
 
-const PROXY_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/tmdb-proxy`;
-const ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const PROXY_URL = `${import.meta.env.VITE_SUPABASE_URL ?? ''}/functions/v1/tmdb-proxy`;
+const ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? '';
 
 const IMG = 'https://image.tmdb.org/t/p';
 export const tmdbImage = (

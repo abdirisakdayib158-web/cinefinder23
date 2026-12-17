@@ -1,7 +1,8 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Camera, Loader2, LogOut, KeyRound, History, Bookmark, Heart } from 'lucide-react';
-import { useAuth, supabase } from '@/data/auth';
+import { useAuth } from '@/data/auth';
+import { supabase } from '@/data/supabaseClient';
 import { AccountButton, FormError, FormSuccess } from './AccountShell';
 
 function ProfileSection({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {

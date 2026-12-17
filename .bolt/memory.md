@@ -3,30 +3,32 @@
 ## Product intent & audience
 
 - Movie/streaming catalog web app ("MovieBox") built on Vite + React.
-- Pages include: home, movies catalog, TV catalog, search, and a details page for individual titles.
-- Data comes from a separate Python backend; frontend consumes it via REST calls. Audience assumed to be general consumers browsing movie/TV titles.
+- Pages: home, movies catalog, TV catalog, search, details page.
+- Backend: Supabase (auth, favorites, watchlists, streaming links) plus a separate Python REST API for title data. Audience: general consumers browsing movie/TV titles.
 
 ## Brand personality & voice
 
-- Not yet established; inferred to be a media-entertainment product, so a polished, content-first tone is likely appropriate.
+- Not yet established; media-entertainment product, so a polished, content-first tone is likely.
 
 ## Visual design & UX direction
 
-- Catalog-style layout with rows/sections of titles (movie list, TV list) and empty states when data is unavailable.
-- Search page follows standard query → results pattern.
+- Catalog-style layout: rows/sections of titles, search results, details pages.
+- Graceful empty states when data is unavailable instead of error crashes.
 - No specific design system, colors, or typography chosen yet.
 
 ## Decisions, constraints & rationale
 
-- API base URL is configured via `VITE_API_URL` env var (Vite convention); without it the app still renders but title rows stay empty — graceful degradation over hard failure.
-- Data fetching is centralized in custom hooks (e.g., movie list, TV list, search hooks added under `src`-style hook modules) so pages stay lean and reusable.
-- Title data shape includes at least the fields needed by catalog/detail pages; hooks were written against that existing type rather than introducing a new one.
-- Empty-state fallback is used when the backend can't be reached, instead of error crashes in the UI.
-- Build and TypeScript checks are used to verify fixes before considering preview healthy.
+- Supabase client is centralized in one shared module; auth (`auth.tsx`), streaming (`streaming.ts`), and TMDB (`tmdb.ts`) all import it.
+- Environment provides `SUPABASE_URL`/`SUPABASE_ANON_KEY` without the `VITE_` prefix; Vite config maps these to `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` so browser code can read them. Missing config is non-fatal: a client with placeholder credentials is used so the app never crashes on startup.
+- Fallback behavior when unconfigured: empty lists and local (on-device) favorites; app renders normally.
+- Title-data API base URL configured via `VITE_API_URL`; TMDB proxy URL construction is made safe when unconfigured.
+- Data fetching centralized in custom hooks (movie list, TV list, search) so pages stay lean; hooks reuse the existing title type.
+- TypeScript build/checks used to verify fixes before considering preview healthy.
+- Auth via Supabase exists; secure credential handling happens through env-injected config, never hardcoded.
 
 ## Open questions & assumptions
 
-- Assume `VITE_API_URL` will be provided in the deployment environment; confirm whether a default/dev fallback should exist.
-- Backend API contract (endpoints, response shape, error handling) is inferred from existing call sites only; confirm with the Python backend source when available.
-- No auth requirements identified yet — confirm whether the app will need user accounts or secure token storage.
+- Confirm whether `VITE_API_URL` needs a dev fallback; assume it's provided in deployment.
+- Backend API contract (endpoints, shapes, errors) inferred from call sites; confirm against the Python backend source.
+- Supabase env mapping works in this environment; confirm it holds in other deployment targets.
 - Design/branding direction still undefined; may need a design pass.

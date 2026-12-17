@@ -2,18 +2,13 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useState,
   type ReactNode,
 } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from './supabaseClient';
 
 /**
  * Account layer: Supabase email/password auth for CineFinder users.
  * One client instance is shared app-wide; session state is exposed through
  * the AuthContext so the navbar and account pages can react to login/logout.
  */
-
-export const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY,
-);
 
 export interface Profile {
   id: string;

@@ -1,5 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import {
+  supabase,
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  supabaseConfigured,
+} from './supabaseClient';
 
 /**
  * Reads verified streaming sources from the database for a given title.
@@ -37,11 +42,6 @@ interface Row {
   subtitles: string | null;
   embeddable: boolean;
 }
-
-const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY,
-);
 
 export const providerLogoUrl = (path: string | null) =>
   path ? `https://image.tmdb.org/t/p/w92${path}` : '';
@@ -105,15 +105,15 @@ export function useStreamingSources(
 
   /** On-demand "Find Free Sources": asks the server to fetch + verify fresh rows. */
   const findFreeSources = useCallback(async () => {
-    if (!tmdbId) return;
+    if (!tmdbId || !supabaseConfigured) return;
     setSearching(true);
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/streaming-sources`,
+        `${SUPABASE_URL}/functions/v1/streaming-sources`,
         {
           method: 'POST',
           headers: {
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({ action: 'find-free', tmdbId, mediaType, title: title ?? '' }),

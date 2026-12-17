@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Title } from './types';
-import { supabase, useAuth } from './auth';
+import { supabase } from './supabaseClient';
+import { useAuth } from './auth';
 import {
   getFavoriteTitles as getLocalFavorites,
   addFavorite as addLocalFavorite,
