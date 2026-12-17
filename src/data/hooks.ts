@@ -128,11 +128,11 @@ export function useTitleDetail(id: string | undefined, retryKey = 0) {
           if (controller.signal.aborted) return;
 
           const genres = typeof detail.genre === 'string'
-            ? detail.genre.split(',').map((g) => g.trim()).filter(Boolean)
+            ? detail.genre.split(',').map((g: string) => g.trim()).filter(Boolean)
             : [];
 
 const mappedTitle: Title = {
-            id: 'moviebox-' + detail.subject_id},
+            id: 'moviebox-' + detail.subject_id,
             title: detail.title || 'Unknown title',
             year: Number(detail.release_date?.slice(0, 4)) || 0,
             type: detail.subject_type === 1 ? 'movie' : 'tv',

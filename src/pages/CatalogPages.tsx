@@ -4,6 +4,7 @@ import {
   useMovieBoxMovies,
   useMovieBoxTV
 } from '@/data/movieboxHooks';
+import type { Title } from '@/data/types';
 
 interface CatalogPageProps {
   heading: string;
@@ -26,13 +27,11 @@ const popular = {
 };
 
 const topRated = {
-  titles: [],
-  status: 'live',
+  titles: [] as Title[],
+  status: 'live' as const,
 };
 
 const loading = selected.loading;
-
-  const loading = popular.status === 'loading' || topRated.status === 'loading';
 
   return (
     <main className="mx-auto max-w-7xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
