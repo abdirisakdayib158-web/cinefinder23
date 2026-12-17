@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react';
-import { X, Bookmark, Check } from 'lucide-react';
 import {
-  Search, ShieldCheck, TvMinimalPlay, MonitorPlay, Play, ExternalLink,
+  Search, ShieldCheck, TvMinimalPlay, MonitorPlay, Play, ExternalLink, Loader2, X,
 } from 'lucide-react';
 import { groupSources, providerLogoUrl, type StreamingSource } from '@/data/streaming';
+import { resolveDirectPlay, type DirectPlay } from '@/data/playable';
+import { VideoPlayer } from '@/components/VideoPlayer';
 import { useWatchHistory } from '@/data/account';
+
+// Free-only sources that can start playing immediately from the Watch Now button.
+const playableSource = (
+  sources: StreamingSource[],
+): StreamingSource | null =>
+  sources.find(
+    (s) => s.embeddable && (s.availabilityType === 'free' || s.availabilityType === 'ads'),
+  ) ?? null;
 
 const AVAILABILITY_LABELS: Record<StreamingSource['availabilityType'], string> = {
   free: 'Free',
@@ -118,7 +127,28 @@ function PlayerModal({
   onClose: () => void;
 }) {
   const { recordProgress } = useWatchHistory();
+  const [direct, setDirect] = useState<DirectPlay | null>(null);
+  const [resolving, setResolving] = useState(true);
+  const [retryTick, setRetryTick] = useState(0);
   const embedUrl = source.sourceUrl.replace('/details/', '/embed/');
+
+  // Resolve a real playable file when the source supports direct playback.
+  useEffect(() => {
+    const controller = new AbortController();
+    setResolving(true);
+    setDirect(null);
+    resolveDirectPlay(source, controller.signal)
+      .then((d) => {
+        if (!controller.signal.aborted) setDirect(d);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setDirect(null);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setResolving(false);
+      });
+    return () => controller.abort();
+  }, [source, retryTick]);
 
   // Record the watch session so Continue Watching picks it up. Position
   // inside the provider iframe can't be read from here, so we track the
@@ -166,13 +196,25 @@ function PlayerModal({
           </div>
         </div>
         <div className="aspect-video w-full bg-black">
-          <iframe
-            src={embedUrl}
-            title={`${source.sourceName} player`}
-            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-            allowFullScreen
-            className="h-full w-full"
-          />
+          {resolving ? (
+            <div className="flex h-full w-full items-center justify-center">
+              <Loader2 className="h-10 w-10 animate-spin text-white/80" />
+            </div>
+          ) : direct ? (
+            <VideoPlayer
+              key={`${source.id}-${retryTick}`}
+              src={direct.videoUrl}
+              title={title.title}
+            />
+          ) : (
+            <iframe
+              src={embedUrl}
+              title={`${source.sourceName} player`}
+              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+              allowFullScreen
+              className="h-full w-full"
+            />
+          )}
         </div>
       </div>
     </div>
@@ -215,6 +257,8 @@ export function WhereToWatch({
   onFindFree,
   isLiveTitle,
   title,
+  autoPlay = false,
+  onAutoPlayed,
 }: {
   sources: StreamingSource[];
   loading: boolean;
@@ -223,6 +267,8 @@ export function WhereToWatch({
   onFindFree: () => void;
   isLiveTitle: boolean;
   title: import('@/data/types').Title;
+  autoPlay?: boolean;
+  onAutoPlayed?: () => void;
 }) {
   const { free, ads } = groupSources(sources);
   const freeCount = free.length + ads.length;
@@ -232,6 +278,20 @@ export function WhereToWatch({
     setPlayer(s);
     setPlayTitle(t);
   };
+
+  // A Watch Now click arriving before sources finished loading plays the
+  // first playable source as soon as it resolves.
+  useEffect(() => {
+    if (!autoPlay || loading || player) return;
+    const ready = playableSource(sources);
+    if (ready) {
+      handlePlay(ready, title);
+      onAutoPlayed?.();
+    } else if (searched) {
+      onAutoPlayed?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoPlay, loading, searched, sources]);
 
   return (
     <section className="mt-16">

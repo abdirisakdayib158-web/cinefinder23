@@ -21,6 +21,7 @@ export function TitlePage() {
   const [inWatchlist, setInWatchlist] = useState(false);
   const [playingTrailer, setPlayingTrailer] = useState(false);
   const streaming = useStreamingSources(title?.tmdbId, title?.type ?? 'movie', title?.title);
+  const [watching, setWatching] = useState(false);
   const favorites = useFavorites();
   const watchlist = useWatchlist();
 
@@ -230,6 +231,16 @@ export function TitlePage() {
                     <Share2 className="h-4 w-4" />
                     Share
                   </button>
+                  <button
+                    onClick={() => {
+                      if (streaming.sources.some((s) => s.embeddable)) setWatching(true);
+                      else document.getElementById('watch-now')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-accent/25 transition-colors hover:bg-accent-soft"
+                  >
+                    <Play className="h-4 w-4 fill-white" />
+                    Watch Now
+                  </button>
                   {title.trailerKey && (
                     <button
                       onClick={() => {
@@ -313,15 +324,19 @@ export function TitlePage() {
         </section>
 
         {/* Streaming sources — verified data from the database */}
-        <WhereToWatch
-          sources={streaming.sources}
-          loading={streaming.loading}
-          searching={streaming.searching}
-          searched={streaming.searchedAt !== null}
-          onFindFree={streaming.findFreeSources}
-          isLiveTitle={title.id.startsWith('tmdb-')}
-          title={title}
-        />
+        <div id="watch-now" className="scroll-mt-24">
+          <WhereToWatch
+            sources={streaming.sources}
+            loading={streaming.loading}
+            searching={streaming.searching}
+            searched={streaming.searchedAt !== null}
+            onFindFree={streaming.findFreeSources}
+            isLiveTitle={title.id.startsWith('tmdb-')}
+            title={title}
+            autoPlay={watching}
+            onAutoPlayed={() => setWatching(false)}
+          />
+        </div>
 
         {/* Similar */}
         {similar.length > 0 && (
