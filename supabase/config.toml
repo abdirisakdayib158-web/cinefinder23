@@ -1,0 +1,7 @@
+project_id = "cinefinder"
+
+[functions.tmdb-proxy]
+verify_jwt = false
+
+[functions.streaming-sources]
+verify_jwt = true
